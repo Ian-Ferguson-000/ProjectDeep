@@ -569,9 +569,10 @@ func fade_trees(player: Vector3, toward_camera: Vector3, delta: float) -> void:
 	var look := Vector2(toward_camera.x, toward_camera.z).normalized()
 	var keep: Array = []
 	for record in fading_trees:
-		var root: Node3D = record.root
-		if not is_instance_valid(root):
+		# Freed objects cannot be assigned to a typed Node3D, even for validation.
+		if not is_instance_valid(record.root):
 			continue
+		var root: Node3D = record.root
 		keep.append(record)
 		var offset := Vector2(root.global_position.x - player.x, root.global_position.z - player.z)
 		var along := offset.dot(look)

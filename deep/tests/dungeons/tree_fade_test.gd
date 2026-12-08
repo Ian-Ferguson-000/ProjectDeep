@@ -94,6 +94,21 @@ func _run() -> void:
 					Vector2(at.x - 0.5, at.z - 0.5).distance_to(door) > 2.6,
 					"A tree stands in the %s doorway" % direction
 				)
+	# Destructible tree models leave stale entries until the next fade pass.
+	var removed_tree: Node3D = w.art.make_prop("tree_large", Vector3.ZERO)
+	var surviving_tree: Node3D = w.art.standing_tree(Vector3.ZERO, 3.0)
+	var tracked_count: int = w.art.fading_trees.size()
+	removed_tree.queue_free()
+	await process_frame
+	await process_frame
+	w.art.fade_trees(Vector3.ZERO, look, 0.1)
+	expect(
+		w.art.fading_trees.size() == tracked_count - 1,
+		"Freed tree was not removed from fade tracking"
+	)
+	var surviving_record: Dictionary = w.art.fading_trees.back()
+	expect(surviving_record.root == surviving_tree, "Live tree was removed from fade tracking")
+	expect(see_through(surviving_record.meshes[0]) > 0.5, "Live tree stopped fading after removal")
 	# Swapping scenes the way Main does (new one in, old one queue_free'd) must
 	# not bring the 2D art back over the new 3D room.
 	var hidden: int = w.HIDDEN_LAYER
